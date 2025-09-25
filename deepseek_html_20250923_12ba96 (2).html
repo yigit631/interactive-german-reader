@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almanca Metin Çeviri ve İnteraktif Okuma</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        header {
+            background: linear-gradient(90deg, #1a2a3a 0%, #2c3e50 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.05"><path d="M20,20 L80,20 L80,80 L20,80 Z" fill="white" /></svg>');
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.85;
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .prompt-section {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 25px;
+            margin: 25px;
+            border-radius: 12px;
+            border-left: 5px solid #1565c0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .prompt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .prompt-box {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            line-height: 1.6;
+            position: relative;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e3e3e3;
+        }
+        
+        .copy-btn {
+            background: linear-gradient(90deg, #1565c0 0%, #0d47a1 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(13, 71, 161, 0.2);
+        }
+        
+        .copy-btn:hover {
+            background: linear-gradient(90deg, #0d47a1 0%, #08306b 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(13, 71, 161, 0.3);
+        }
+        
+        .copy-notification {
+            position: absolute;
+            top: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #1a237e;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .copy-notification.show {
+            opacity: 1;
+        }
+        
+        .content {
+            padding: 35px;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 35px;
+        }
+        
+        @media (max-width: 1399px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .output-section {
+            background-color: #f8fafc;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e8e8e8;
+        }
+        
+        h2 {
+            font-size: 1.6rem;
+            color: #1a2a3a;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #1565c0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            color: #1565c0;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 220px;
+            padding: 18px;
+            border: 1px solid #d1d9e6;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            margin-bottom: 25px;
+            transition: all 0.3s;
+            background-color: white;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #1565c0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.1), inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        button {
+            background: linear-gradient(90deg, #1565c0 0%, #0d47a1 100%);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(13, 71, 161, 0.25);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(13, 71, 161, 0.35);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .interactive-text {
+            font-size: 18px;
+            line-height: 1.8;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            min-height: 550px;
+            border: 1px solid #e8e8e8;
+            max-height: 700px;
+            overflow-y: auto;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+        
+        .german-word {
+            position: relative;
+            cursor: pointer;
+            color: #0d47a1;
+            font-weight: 600;
+            border-bottom: 2px dotted #1565c0;
+            padding: 2px 4px;
+            transition: all 0.2s;
+            white-space: nowrap;
+            border-radius: 4px;
+            background-color: rgba(21, 101, 192, 0.05);
+        }
+        
+        .german-word:hover {
+            background-color: #e3f2fd;
+            border-bottom: 2px solid #1565c0;
+            transform: translateY(-1px);
+        }
+        
+        .german-word:hover::after {
+            content: attr(data-translation);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #1a237e;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            white-space: nowrap;
+            z-index: 100;
+            font-size: 14px;
+            font-weight: normal;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .german-word.selected {
+            background-color: #bbdefb;
+            border-bottom: 2px solid #0d47a1;
+            color: #08306b;
+        }
+        
+        .german-word.in-basket {
+            background-color: #c8e6c9;
+            border-bottom: 2px solid #388e3c;
+            color: #1b5e20;
+        }
+        
+        .german-word.current {
+            background-color: #ffecb3;
+            border-bottom: 2px solid #ffa000;
+            color: #5d4037;
+            box-shadow: 0 0 0 2px #ffd54f;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .german-word.current::after {
+            content: attr(data-translation);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #ffa000;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            white-space: nowrap;
+            z-index: 100;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(255, 160, 0, 0.3);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .current-translation-info {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ffa000 0%, #ff6f00 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(255, 160, 0, 0.4);
+            z-index: 1000;
+            max-width: 400px;
+            animation: slideInRight 0.3s ease;
+            display: none;
+        }
+        
+        .current-translation-info.show {
+            display: block;
+        }
+        
+        .current-translation-info h4 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .current-words-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .current-word-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .current-word-item:last-child {
+            border-bottom: none;
+        }
+        
+        .current-word-german {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .current-word-english {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* Normal Görünüm Kontrolleri */
+        .normal-view-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e8e8e8 100%);
+            border-radius: 10px;
+            border-left: 4px solid #1565c0;
+        }
+        
+        .jump-size-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .jump-size-btn {
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .jump-size-btn.active {
+            background: #1565c0;
+            color: white;
+            border-color: #1565c0;
+        }
+        
+        .jump-size-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .jump-size-btn.active:hover {
+            background: #0d47a1;
+        }
+        
+        .selection-info {
+            font-size: 14px;
+            color: #2c3e50;
+            background: #e3f2fd;
+            padding: 8px 15px;
+            border-radius: 6px;
+            border-left: 3px solid #1565c0;
+            font-weight: 600;
+        }
+        
+        /* Grup Görünümü Stilleri */
+        .group-view-container {
+            display: none;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e8e8e8;
+        }
+        
+        .group-view-container.active {
+            display: block;
+        }
+        
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #1565c0;
+        }
+        
+        .group-words {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .group-word-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e8e8e8 100%);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #1565c0;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .group-word-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .group-word-card.selected {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 4px solid #0d47a1;
+        }
+        
+        .group-word-german {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1565c0;
+            margin-bottom: 8px;
+        }
+        
+        .group-word-english {
+            font-size: 16px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .group-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e8e8e8;
+        }
+        
+        .group-navigation {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .group-size-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .group-size-btn {
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .group-size-btn.active {
+            background: #1565c0;
+            color: white;
+            border-color: #1565c0;
+        }
+        
+        .group-size-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .group-size-btn.active:hover {
+            background: #0d47a1;
+        }
+        
+        .group-info {
+            font-size: 14px;
+            color: #7f8c8d;
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 6px;
+            border-left: 3px solid #1565c0;
+        }
+        
+        .instructions {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 5px solid #1565c0;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+            grid-column: 1 / -1;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .instructions h3 {
+            color: #1a2a3a;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .navigation-section {
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            border-left: 5px solid #7b1fa2;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            grid-column: 1 / -1;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .navigation-section h3 {
+            color: #1a2a3a;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .navigation-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            background: linear-gradient(90deg, #7b1fa2 0%, #6a1b9a 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(123, 31, 162, 0.2);
+            width: auto;
+        }
+        
+        .nav-btn:hover {
+            background: linear-gradient(90deg, #6a1b9a 0%, #4a148c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(123, 31, 162, 0.3);
+        }
+        
+        .nav-btn:disabled {
+            background: #bdbdbd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .view-toggle-btn {
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .view-toggle-btn.active {
+            background: #1565c0;
+            color: white;
+            border-color: #1565c0;
+        }
+        
+        .view-toggle-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .view-toggle-btn.active:hover {
+            background: #0d47a1;
+        }
+        
+        .word-basket-section {
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            border-left: 5px solid #388e3c;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            grid-column: 1 / -1;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .word-basket-section h3 {
+            color: #1a2a3a;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .basket-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .basket-btn {
+            background: linear-gradient(90deg, #388e3c 0%, #2e7d32 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(56, 142, 60, 0.2);
+            width: auto;
+        }
+        
+        .basket-btn:hover {
+            background: linear-gradient(90deg, #2e7d32 0%, #1b5e20 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(56, 142, 60, 0.3);
+        }
+        
+        .basket-btn:disabled {
+            background: #bdbdbd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .selected-words-list, .basket-words-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .selected-word, .basket-word {
+            background: linear-gradient(90deg, #7b1fa2 0%, #6a1b9a 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .basket-word {
+            background: linear-gradient(90deg, #388e3c 0%, #2e7d32 100%);
+            padding: 8px 15px;
+            border-radius: 6px;
+        }
+        
+        .basket-word-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .basket-word-german {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .basket-word-english {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .navigation-info, .basket-info {
+            margin-left: auto;
+            font-size: 14px;
+            color: #5d4037;
+            background: #ffecb3;
+            padding: 8px 15px;
+            border-radius: 6px;
+            border-left: 3px solid #ffa000;
+        }
+        
+        .basket-info {
+            background: #c8e6c9;
+            color: #1b5e20;
+            border-left: 3px solid #388e3c;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #7f8c8d;
+            font-size: 0.95rem;
+            margin-top: 20px;
+            background-color: #f8fafc;
+            border-top: 1px solid #e8e8e8;
+        }
+        
+        /* Scrollbar stillendirmesi */
+        .interactive-text::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .interactive-text::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .interactive-text::-webkit-scrollbar-thumb {
+            background: #c4c4c4;
+            border-radius: 10px;
+        }
+        
+        .interactive-text::-webkit-scrollbar-thumb:hover {
+            background: #a0a0a0;
+        }
+        
+        /* Premium detaylar */
+        .premium-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(90deg, #ffd700 0%, #ffed4e 100%);
+            color: #8a6d00;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 3px 8px rgba(255, 215, 0, 0.3);
+        }
+        
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, #e0e0e0 50%, transparent 100%);
+            margin: 25px 0;
+        }
+        
+        .key-shortcut {
+            display: inline-block;
+            background: #5d4037;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin: 0 5px;
+            font-family: monospace;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .basket-notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #388e3c 0%, #2e7d32 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(56, 142, 60, 0.3);
+            z-index: 1000;
+            animation: slideInUp 0.3s ease;
+            display: none;
+        }
+        
+        .basket-notification.show {
+            display: block;
+        }
+        
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="premium-badge">PREMIUM</div>
+            <h1>Almanca Metin Çeviri ve İnteraktif Okuma</h1>
+            <p class="subtitle">Almanca metni girin, kelimelerin üzerine gelerek İngilizce anlamlarını görün</p>
+        </header>
+        
+        <div class="prompt-section">
+            <div class="prompt-header">
+                <h2><i class="fas fa-code"></i> AI için Prompt</h2>
+                <button id="copyPromptBtn" class="copy-btn">
+                    <i class="fas fa-copy"></i> Kopyala
+                </button>
+            </div>
+            <div class="prompt-box">
+                <div id="copyNotification" class="copy-notification">Kopyalandı!</div>
+                <p id="promptText">sana transkript atacağım bunu düz metine çevir ve her kelimenin yanına parantez içinde ingilizce çevirisini yaz</p>
+            </div>
+            <p style="margin-top: 15px; font-size: 14px;">
+                Bu prompt'u kopyalayın, transkriptinizi bir AI'ya yapıştırın ve elde ettiğiniz çıktıyı aşağıdaki metin kutusuna yapıştırın.
+            </p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2><i class="fas fa-keyboard"></i> Metin Girişi</h2>
+                <textarea id="germanText" placeholder="AI'dan aldığınız çıktıyı buraya yapıştırın...">Paukenschlag (Bombshell)! Das (The) Bundesgericht (Federal Court) schützt (Protects) die (The) AfD vor (Before) dem (The) Verbot (Ban) – ein (A) Schlag (Blow) ins (Into) Gesicht (Face) der (The) Altparteien (Established parties). Während (While) Kanzler (Chancellor) Merz abstürzt (Crashes) und (And) das (The) ZDF seine (Its) letzte (Last) Glaubwürdigkeit (Credibility) verliert (Loses), marschiert (Marches) die (The) AfD in (In) den (The) Umfragen (Polls) unaufhaltsam (Unstoppably) voran (Forward). Dieses (This) Video (Video) enthüllt (Reveals) den (The) Zusammenbruch (Collapse) der (The) politischen (Political) Mitte (Center) und (And) den (The) Beginn (Beginning) einer (A) neuen (New) Ära (Era), in (In) der (Which) die (The) alten (Old) Machtstrukturen (Power structures) zerbröseln (Crumble).</textarea>
+                <button id="processBtn">
+                    <i class="fas fa-cogs"></i> Metni İşle ve Göster
+                </button>
+            </div>
+            
+            <div class="output-section">
+                <h2><i class="fas fa-book-reader"></i> İnteraktif Okuma Alanı</h2>
+                
+                <!-- Görünüm Seçici -->
+                <div class="view-toggle">
+                    <button id="normalViewBtn" class="view-toggle-btn active">
+                        <i class="fas fa-align-left"></i> Normal Görünüm
+                    </button>
+                    <button id="groupViewBtn" class="view-toggle-btn">
+                        <i class="fas fa-th-large"></i> Grup Görünümü
+                    </button>
+                </div>
+                
+                <!-- Normal Görünüm Kontrolleri -->
+                <div class="normal-view-controls">
+                    <div class="jump-size-selector">
+                        <span>Aynı Anda Gösterilecek Kelime Sayısı:</span>
+                        <button class="jump-size-btn active" data-size="1">1'li</button>
+                        <button class="jump-size-btn" data-size="2">2'li</button>
+                        <button class="jump-size-btn" data-size="3">3'lü</button>
+                        <button class="jump-size-btn" data-size="4">4'lü</button>
+                        <button class="jump-size-btn" data-size="5">5'li</button>
+                    </div>
+                    <div class="selection-info">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="selectionCount">0 kelime seçili</span>
+                        <span id="basketCount"> | Sepette: 0 kelime</span>
+                    </div>
+                </div>
+                
+                <!-- Normal Görünüm -->
+                <div id="interactiveText" class="interactive-text">
+                    <p>İşlenmiş metin burada görünecek. Almanca kelimelerin üzerine gelerek İngilizce anlamlarını görebilirsiniz.</p>
+                </div>
+                
+                <!-- Grup Görünümü -->
+                <div id="groupViewContainer" class="group-view-container">
+                    <div class="group-header">
+                        <h3><i class="fas fa-layer-group"></i> Kelime Grupları</h3>
+                        <div class="group-size-selector">
+                            <span>Grup Boyutu:</span>
+                            <button class="group-size-btn" data-size="1">1'li</button>
+                            <button class="group-size-btn" data-size="2">2'li</button>
+                            <button class="group-size-btn active" data-size="3">3'lü</button>
+                            <button class="group-size-btn" data-size="4">4'lü</button>
+                            <button class="group-size-btn" data-size="5">5'li</button>
+                        </div>
+                    </div>
+                    
+                    <div id="groupWords" class="group-words">
+                        <!-- Kelime grupları burada görünecek -->
+                    </div>
+                    
+                    <div class="group-controls">
+                        <div class="group-navigation">
+                            <button id="prevGroupBtn" class="nav-btn">
+                                <i class="fas fa-chevron-left"></i> Önceki Grup
+                            </button>
+                            <span id="groupInfo" class="group-info">Grup 1/5</span>
+                            <button id="nextGroupBtn" class="nav-btn">
+                                Sonraki Grup <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        <button id="addGroupToBasketBtn" class="basket-btn">
+                            <i class="fas fa-shopping-basket"></i> Tüm Grubu Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mevcut kelime çeviri bilgisi -->
+            <div id="currentTranslationInfo" class="current-translation-info">
+                <h4>Mevcut Kelimeler:</h4>
+                <div id="currentWordsContainer" class="current-words-container">
+                    <!-- Mevcut kelimeler burada görünecek -->
+                </div>
+            </div>
+            
+            <!-- Sepet bildirimi -->
+            <div id="basketNotification" class="basket-notification">
+                <i class="fas fa-check-circle"></i> Kelime sepete eklendi!
+            </div>
+            
+            <div class="navigation-section">
+                <h3><i class="fas fa-arrows-alt-h"></i> Kelime Navigasyonu</h3>
+                <p>Klavye ok tuşlarını kullanarak kelimeler arasında gezinebilirsiniz:</p>
+                <div class="navigation-controls">
+                    <button id="prevBtn" class="nav-btn">
+                        <i class="fas fa-arrow-left"></i> Önceki Kelime <span class="key-shortcut">←</span>
+                    </button>
+                    <button id="nextBtn" class="nav-btn">
+                        <i class="fas fa-arrow-right"></i> Sonraki Kelime <span class="key-shortcut">→</span>
+                    </button>
+                    <button id="selectBtn" class="nav-btn">
+                        <i class="fas fa-check"></i> Seçimi Değiştir <span class="key-shortcut">Space</span>
+                    </button>
+                    <button id="addToBasketBtn" class="nav-btn">
+                        <i class="fas fa-shopping-basket"></i> Sepete Ekle <span class="key-shortcut">Enter</span>
+                    </button>
+                    <button id="undoBtn" class="nav-btn">
+                        <i class="fas fa-undo"></i> Geri Al <span class="key-shortcut">Backspace</span>
+                    </button>
+                    <div class="navigation-info">
+                        <i class="fas fa-info-circle"></i> 
+                        <span id="navStatus">Mevcut kelime: - / Toplam: -</span>
+                    </div>
+                </div>
+                <div id="selectedWordsList" class="selected-words-list">
+                    <!-- Seçili kelimeler burada görünecek -->
+                </div>
+            </div>
+            
+            <div class="word-basket-section">
+                <h3><i class="fas fa-shopping-basket"></i> Kelime Sepeti</h3>
+                <p>Çalışmak istediğiniz kelimeleri sepete ekleyin:</p>
+                <div class="basket-controls">
+                    <button id="clearBasketBtn" class="basket-btn">
+                        <i class="fas fa-trash"></i> Sepeti Temizle
+                    </button>
+                    <button id="exportBasketBtn" class="basket-btn">
+                        <i class="fas fa-download"></i> Sepeti Dışa Aktar
+                    </button>
+                    <div class="basket-info">
+                        <i class="fas fa-info-circle"></i> 
+                        <span id="basketStatus">Sepette 0 kelime</span>
+                    </div>
+                </div>
+                <div id="basketWordsList" class="basket-words-list">
+                    <!-- Sepetteki kelimeler burada görünecek -->
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> Kullanım Kılavuzu</h3>
+                <ul>
+                    <li>Yukarıdaki prompt'u kopyalayın ve bir AI asistanına yapıştırın</li>
+                    <li>AI'ya Almanca transkriptinizi verin</li>
+                    <li>AI'nın ürettiği çıktıyı sol taraftaki metin kutusuna yapıştırın</li>
+                    <li>"Metni İşle ve Göster" butonuna tıklayın</li>
+                    <li>Normal görünümde aynı anda 1-5 kelimeyi sarı renkte vurgulayarak görüntüleyin</li>
+                    <li>Sağ ok tuşuyla bir sonraki kelime grubuna geçin</li>
+                    <li>Seçili kelime sayısını ve sepetteki kelime sayısını anlık olarak takip edin</li>
+                </ul>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 Almanca Metin Çeviri ve İnteraktif Okuma Uygulaması | Premium Sürüm</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const processBtn = document.getElementById('processBtn');
+            const germanText = document.getElementById('germanText');
+            const interactiveText = document.getElementById('interactiveText');
+            const copyPromptBtn = document.getElementById('copyPromptBtn');
+            const promptText = document.getElementById('promptText');
+            const copyNotification = document.getElementById('copyNotification');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const selectBtn = document.getElementById('selectBtn');
+            const addToBasketBtn = document.getElementById('addToBasketBtn');
+            const undoBtn = document.getElementById('undoBtn');
+            const clearBasketBtn = document.getElementById('clearBasketBtn');
+            const exportBasketBtn = document.getElementById('exportBasketBtn');
+            const navStatus = document.getElementById('navStatus');
+            const basketStatus = document.getElementById('basketStatus');
+            const selectedWordsList = document.getElementById('selectedWordsList');
+            const basketWordsList = document.getElementById('basketWordsList');
+            const currentTranslationInfo = document.getElementById('currentTranslationInfo');
+            const currentWordsContainer = document.getElementById('currentWordsContainer');
+            const basketNotification = document.getElementById('basketNotification');
+            const selectionCount = document.getElementById('selectionCount');
+            const basketCount = document.getElementById('basketCount');
+            
+            // Grup görünümü elementleri
+            const normalViewBtn = document.getElementById('normalViewBtn');
+            const groupViewBtn = document.getElementById('groupViewBtn');
+            const groupViewContainer = document.getElementById('groupViewContainer');
+            const groupWords = document.getElementById('groupWords');
+            const prevGroupBtn = document.getElementById('prevGroupBtn');
+            const nextGroupBtn = document.getElementById('nextGroupBtn');
+            const addGroupToBasketBtn = document.getElementById('addGroupToBasketBtn');
+            const groupInfo = document.getElementById('groupInfo');
+            const groupSizeBtns = document.querySelectorAll('.group-size-btn');
+            
+            // Normal görünüm atlama butonları
+            const jumpSizeBtns = document.querySelectorAll('.jump-size-btn');
+            
+            // Kelime navigasyonu için değişkenler
+            let allWords = [];
+            let currentWordIndex = 0;
+            let selectedWords = [];
+            let wordHistory = [];
+            let basketWords = [];
+            let jumpSize = 1;
+            let currentWords = [];
+            
+            // Grup görünümü için değişkenler
+            let currentView = 'normal';
+            let groupSize = 3;
+            let currentGroupIndex = 0;
+            let wordGroups = [];
+            let selectedGroupWords = [];
+            
+            processBtn.addEventListener('click', processText);
+            
+            copyPromptBtn.addEventListener('click', function() {
+                const textArea = document.createElement('textarea');
+                textArea.value = promptText.textContent;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                // Bildirim göster
+                copyNotification.classList.add('show');
+                setTimeout(() => {
+                    copyNotification.classList.remove('show');
+                }, 2000);
+            });
+            
+            // Atlama boyutu butonları
+            jumpSizeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    jumpSize = parseInt(this.getAttribute('data-size'));
+                    jumpSizeBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    updateCurrentWords();
+                });
+            });
+            
+            // Görünüm değiştirme butonları
+            normalViewBtn.addEventListener('click', () => switchView('normal'));
+            groupViewBtn.addEventListener('click', () => switchView('group'));
+            
+            // Grup boyutu butonları
+            groupSizeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    groupSize = parseInt(this.getAttribute('data-size'));
+                    groupSizeBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    createWordGroups();
+                    showCurrentGroup();
+                });
+            });
+            
+            // Grup navigasyon butonları
+            prevGroupBtn.addEventListener('click', showPreviousGroup);
+            nextGroupBtn.addEventListener('click', showNextGroup);
+            addGroupToBasketBtn.addEventListener('click', addCurrentGroupToBasket);
+            
+            // Navigasyon butonları
+            prevBtn.addEventListener('click', goToPreviousWord);
+            nextBtn.addEventListener('click', goToNextWord);
+            selectBtn.addEventListener('click', toggleCurrentWordSelection);
+            addToBasketBtn.addEventListener('click', addCurrentWordToBasket);
+            undoBtn.addEventListener('click', undoLastSelection);
+            clearBasketBtn.addEventListener('click', clearBasket);
+            exportBasketBtn.addEventListener('click', exportBasket);
+            
+            // Klavye olaylarını dinle
+            document.addEventListener('keydown', handleKeyPress);
+            
+            function switchView(view) {
+                currentView = view;
+                
+                if (view === 'normal') {
+                    normalViewBtn.classList.add('active');
+                    groupViewBtn.classList.remove('active');
+                    interactiveText.style.display = 'block';
+                    groupViewContainer.classList.remove('active');
+                    document.querySelector('.normal-view-controls').style.display = 'flex';
+                    updateCurrentWords();
+                } else {
+                    normalViewBtn.classList.remove('active');
+                    groupViewBtn.classList.add('active');
+                    interactiveText.style.display = 'none';
+                    groupViewContainer.classList.add('active');
+                    document.querySelector('.normal-view-controls').style.display = 'none';
+                    createWordGroups();
+                    showCurrentGroup();
+                }
+            }
+            
+            function updateCurrentWords() {
+                // Önceki mevcut kelimelerin stilini kaldır
+                currentWords.forEach(word => {
+                    word.classList.remove('current');
+                });
+                
+                currentWords = [];
+                
+                if (allWords.length === 0) {
+                    hideCurrentTranslation();
+                    return;
+                }
+                
+                // Mevcut kelimeleri belirle
+                for (let i = 0; i < jumpSize; i++) {
+                    const index = (currentWordIndex + i) % allWords.length;
+                    if (index < allWords.length) {
+                        const word = allWords[index];
+                        word.classList.add('current');
+                        currentWords.push(word);
+                    }
+                }
+                
+                // İlk kelimeyi görünür hale getir
+                if (currentWords.length > 0) {
+                    currentWords[0].scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center',
+                        inline: 'center'
+                    });
+                }
+                
+                showCurrentTranslation();
+                updateNavigationStatus();
+                updateNavigationButtons();
+            }
+            
+            function showCurrentTranslation() {
+                currentWordsContainer.innerHTML = '';
+                
+                if (currentWords.length === 0) {
+                    hideCurrentTranslation();
+                    return;
+                }
+                
+                currentWords.forEach((word, index) => {
+                    const wordItem = document.createElement('div');
+                    wordItem.className = 'current-word-item';
+                    wordItem.innerHTML = `
+                        <span class="current-word-german">${word.getAttribute('data-word')}</span>
+                        <span class="current-word-english">${word.getAttribute('data-translation')}</span>
+                    `;
+                    currentWordsContainer.appendChild(wordItem);
+                });
+                
+                currentTranslationInfo.classList.add('show');
+            }
+            
+            function hideCurrentTranslation() {
+                currentTranslationInfo.classList.remove('show');
+            }
+            
+            function createWordGroups() {
+                wordGroups = [];
+                selectedGroupWords = [];
+                
+                if (allWords.length === 0) return;
+                
+                // Kelimeleri gruplara ayır
+                for (let i = 0; i < allWords.length; i += groupSize) {
+                    const group = allWords.slice(i, i + groupSize).map(word => ({
+                        german: word.getAttribute('data-word'),
+                        english: word.getAttribute('data-translation'),
+                        element: word
+                    }));
+                    wordGroups.push(group);
+                }
+                
+                currentGroupIndex = 0;
+                updateGroupNavigation();
+            }
+            
+            function showCurrentGroup() {
+                groupWords.innerHTML = '';
+                
+                if (wordGroups.length === 0 || currentGroupIndex >= wordGroups.length) {
+                    groupWords.innerHTML = '<p style="color: #7f8c8d; font-style: italic; text-align: center; width: 100%;">Gösterilecek kelime grubu yok</p>';
+                    return;
+                }
+                
+                const currentGroup = wordGroups[currentGroupIndex];
+                
+                currentGroup.forEach((word, index) => {
+                    const isSelected = selectedGroupWords.some(w => w.german === word.german);
+                    const wordCard = document.createElement('div');
+                    wordCard.className = `group-word-card ${isSelected ? 'selected' : ''}`;
+                    wordCard.innerHTML = `
+                        <div class="group-word-german">${word.german}</div>
+                        <div class="group-word-english">${word.english}</div>
+                    `;
+                    
+                    wordCard.addEventListener('click', () => {
+                        toggleGroupWordSelection(word);
+                    });
+                    
+                    groupWords.appendChild(wordCard);
+                });
+                
+                updateGroupNavigation();
+            }
+            
+            function toggleGroupWordSelection(word) {
+                const index = selectedGroupWords.findIndex(w => w.german === word.german);
+                
+                if (index === -1) {
+                    selectedGroupWords.push(word);
+                } else {
+                    selectedGroupWords.splice(index, 1);
+                }
+                
+                showCurrentGroup();
+            }
+            
+            function showPreviousGroup() {
+                if (wordGroups.length === 0) return;
+                
+                currentGroupIndex = (currentGroupIndex - 1 + wordGroups.length) % wordGroups.length;
+                showCurrentGroup();
+            }
+            
+            function showNextGroup() {
+                if (wordGroups.length === 0) return;
+                
+                currentGroupIndex = (currentGroupIndex + 1) % wordGroups.length;
+                showCurrentGroup();
+            }
+            
+            function addCurrentGroupToBasket() {
+                if (selectedGroupWords.length === 0) {
+                    showBasketNotification('Önce grup içinden kelime seçin!');
+                    return;
+                }
+                
+                let addedCount = 0;
+                
+                selectedGroupWords.forEach(word => {
+                    // Kelime zaten sepette mi?
+                    const existingWord = basketWords.find(w => w.german === word.german);
+                    if (!existingWord) {
+                        basketWords.push({
+                            german: word.german,
+                            english: word.english
+                        });
+                        addedCount++;
+                        
+                        // Görsel olarak sepete eklendiğini göster
+                        if (word.element) {
+                            word.element.classList.add('in-basket');
+                        }
+                    }
+                });
+                
+                // Sepet listesini güncelle
+                updateBasketWordsList();
+                
+                // Seçimleri temizle
+                selectedGroupWords = [];
+                showCurrentGroup();
+                
+                // Sepet bildirimi göster
+                showBasketNotification(`${addedCount} kelime sepete eklendi!`);
+                
+                // Navigasyon butonlarını güncelle
+                updateNavigationButtons();
+                updateSelectionInfo();
+            }
+            
+            function updateGroupNavigation() {
+                if (wordGroups.length === 0) {
+                    groupInfo.textContent = 'Grup 0/0';
+                    prevGroupBtn.disabled = true;
+                    nextGroupBtn.disabled = true;
+                    addGroupToBasketBtn.disabled = true;
+                    return;
+                }
+                
+                groupInfo.textContent = `Grup ${currentGroupIndex + 1}/${wordGroups.length}`;
+                prevGroupBtn.disabled = false;
+                nextGroupBtn.disabled = false;
+                addGroupToBasketBtn.disabled = selectedGroupWords.length === 0;
+            }
+            
+            function processText() {
+                const text = germanText.value;
+                
+                if (!text.trim()) {
+                    interactiveText.innerHTML = '<p class="error">Lütfen işlenecek metni girin.</p>';
+                    return;
+                }
+                
+                // Seçili kelimeleri ve geçmişi sıfırla
+                selectedWords = [];
+                wordHistory = [];
+                allWords = [];
+                currentWordIndex = 0;
+                selectedGroupWords = [];
+                updateSelectedWordsList();
+                updateNavigationButtons();
+                hideCurrentTranslation();
+                updateSelectionInfo();
+                
+                // Metni işleme ve HTML oluşturma
+                const processedHtml = processGermanText(text);
+                interactiveText.innerHTML = processedHtml;
+                
+                // Tüm kelimeleri topla
+                allWords = Array.from(document.querySelectorAll('.german-word'));
+                
+                // İlk kelime grubunu göster
+                if (allWords.length > 0) {
+                    updateCurrentWords();
+                }
+                
+                // Grup görünümünü güncelle
+                createWordGroups();
+                
+                // Navigasyon durumunu güncelle
+                updateNavigationStatus();
+            }
+            
+            function processGermanText(text) {
+                // Parantez içindeki çevirileri bulmak için regex
+                const regex = /(\w+)\s\(([^)]+)\)/g;
+                
+                // Önce tüm eşleşmeleri bulalım
+                let matches = [];
+                let match;
+                while ((match = regex.exec(text)) !== null) {
+                    matches.push({
+                        german: match[1],
+                        english: match[2],
+                        index: match.index
+                    });
+                }
+                
+                // Metni parçalara ayıralım
+                let lastIndex = 0;
+                let parts = [];
+                
+                matches.forEach(m => {
+                    // Almanca kelimeden önceki metni ekle
+                    if (m.index > lastIndex) {
+                        parts.push({
+                            text: text.substring(lastIndex, m.index),
+                            isWord: false
+                        });
+                    }
+                    
+                    // Almanca kelimeyi ekle
+                    parts.push({
+                        text: m.german,
+                        translation: m.english,
+                        isWord: true
+                    });
+                    
+                    lastIndex = m.index + m.german.length + m.english.length + 3; // +3 for " ()"
+                });
+                
+                // Kalan metni ekle
+                if (lastIndex < text.length) {
+                    parts.push({
+                        text: text.substring(lastIndex),
+                        isWord: false
+                    });
+                }
+                
+                // HTML oluşturma
+                let resultHtml = '';
+                parts.forEach(part => {
+                    if (part.isWord) {
+                        resultHtml += `<span class="german-word" data-translation="${part.translation}" data-word="${part.text}">${part.text}</span> `;
+                    } else {
+                        resultHtml += part.text;
+                    }
+                });
+                
+                return resultHtml;
+            }
+            
+            function goToPreviousWord() {
+                if (allWords.length === 0) return;
+                
+                currentWordIndex = (currentWordIndex - jumpSize + allWords.length) % allWords.length;
+                updateCurrentWords();
+            }
+            
+            function goToNextWord() {
+                if (allWords.length === 0) return;
+                
+                currentWordIndex = (currentWordIndex + jumpSize) % allWords.length;
+                updateCurrentWords();
+            }
+            
+            function toggleCurrentWordSelection() {
+                if (currentWords.length === 0) return;
+                
+                // Sadece ilk kelimeyi seç (ana kelime olarak)
+                const mainWord = currentWords[0];
+                const word = mainWord.getAttribute('data-word');
+                
+                // Kelime zaten seçili mi?
+                if (mainWord.classList.contains('selected')) {
+                    // Seçimi kaldır
+                    mainWord.classList.remove('selected');
+                    selectedWords = selectedWords.filter(w => w !== word);
+                    wordHistory = wordHistory.filter(w => w !== word);
+                } else {
+                    // Seçimi ekle
+                    mainWord.classList.add('selected');
+                    selectedWords.push(word);
+                    wordHistory.push(word);
+                }
+                
+                // Seçili kelimeler listesini güncelle
+                updateSelectedWordsList();
+                
+                // Navigasyon butonlarını güncelle
+                updateNavigationButtons();
+                updateSelectionInfo();
+            }
+            
+            function updateSelectionInfo() {
+                selectionCount.textContent = `${selectedWords.length} kelime seçili`;
+                basketCount.textContent = `Sepette: ${basketWords.length} kelime`;
+            }
+            
+            function addCurrentWordToBasket() {
+                if (currentWords.length === 0) return;
+                
+                // Sadece ilk kelimeyi sepete ekle (ana kelime olarak)
+                const mainWord = currentWords[0];
+                const word = mainWord.getAttribute('data-word');
+                const translation = mainWord.getAttribute('data-translation');
+                
+                // Kelime zaten sepette mi?
+                const existingWord = basketWords.find(w => w.german === word);
+                if (existingWord) {
+                    showBasketNotification('Bu kelime zaten sepette!');
+                    return;
+                }
+                
+                // Kelimeyi sepete ekle
+                basketWords.push({
+                    german: word,
+                    english: translation
+                });
+                
+                // Görsel olarak sepete eklendiğini göster
+                mainWord.classList.add('in-basket');
+                
+                // Sepet listesini güncelle
+                updateBasketWordsList();
+                
+                // Sepet bildirimi göster
+                showBasketNotification('Kelime sepete eklendi!');
+                
+                // Navigasyon butonlarını güncelle
+                updateNavigationButtons();
+                updateSelectionInfo();
+            }
+            
+            function showBasketNotification(message) {
+                basketNotification.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+                basketNotification.classList.add('show');
+                setTimeout(() => {
+                    basketNotification.classList.remove('show');
+                }, 2000);
+            }
+            
+            function undoLastSelection() {
+                if (wordHistory.length > 0) {
+                    // En son eklenen kelimeyi al
+                    const lastWord = wordHistory.pop();
+                    
+                    // Seçili kelimeler listesinden kaldır
+                    selectedWords = selectedWords.filter(word => word !== lastWord);
+                    
+                    // Görsel olarak seçimi kaldır
+                    const wordElement = document.querySelector(`.german-word[data-word="${lastWord}"]`);
+                    if (wordElement) {
+                        wordElement.classList.remove('selected');
+                    }
+                    
+                    // Seçili kelimeler listesini güncelle
+                    updateSelectedWordsList();
+                    
+                    // Navigasyon butonlarını güncelle
+                    updateNavigationButtons();
+                    updateSelectionInfo();
+                }
+            }
+            
+            function clearBasket() {
+                if (basketWords.length === 0) return;
+                
+                if (confirm('Sepetteki tüm kelimeleri silmek istediğinizden emin misiniz?')) {
+                    // Sepetten tüm kelimeleri kaldır
+                    basketWords.forEach(word => {
+                        const wordElement = document.querySelector(`.german-word[data-word="${word.german}"]`);
+                        if (wordElement) {
+                            wordElement.classList.remove('in-basket');
+                        }
+                    });
+                    
+                    basketWords = [];
+                    updateBasketWordsList();
+                    showBasketNotification('Sepet temizlendi!');
+                    updateSelectionInfo();
+                }
+            }
+            
+            function exportBasket() {
+                if (basketWords.length === 0) {
+                    showBasketNotification('Sepette dışa aktarılacak kelime yok!');
+                    return;
+                }
+                
+                // Kelimeleri metin formatında hazırla
+                let exportText = 'ALMANCA KELİME SEPETİ\n';
+                exportText += '====================\n\n';
+                
+                basketWords.forEach((word, index) => {
+                    exportText += `${index + 1}. ${word.german} - ${word.english}\n`;
+                });
+                
+                exportText += `\nToplam: ${basketWords.length} kelime`;
+                exportText += `\nOluşturulma: ${new Date().toLocaleString('tr-TR')}`;
+                
+                // Metni indir
+                const blob = new Blob([exportText], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `almanca-kelime-sepeti-${new Date().toISOString().split('T')[0]}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showBasketNotification('Sepet dışa aktarıldı!');
+            }
+            
+            function handleKeyPress(e) {
+                // Metin kutusu aktifse klavye navigasyonunu devre dışı bırak
+                if (document.activeElement === germanText) return;
+                
+                switch(e.key) {
+                    case 'ArrowLeft':
+                        e.preventDefault();
+                        if (currentView === 'normal') goToPreviousWord();
+                        else showPreviousGroup();
+                        break;
+                    case 'ArrowRight':
+                        e.preventDefault();
+                        if (currentView === 'normal') goToNextWord();
+                        else showNextGroup();
+                        break;
+                    case ' ':
+                        e.preventDefault();
+                        if (currentView === 'normal') toggleCurrentWordSelection();
+                        break;
+                    case 'Enter':
+                        e.preventDefault();
+                        if (currentView === 'normal') addCurrentWordToBasket();
+                        break;
+                    case 'Backspace':
+                        e.preventDefault();
+                        undoLastSelection();
+                        break;
+                }
+            }
+            
+            function updateSelectedWordsList() {
+                selectedWordsList.innerHTML = '';
+                
+                if (selectedWords.length === 0) {
+                    selectedWordsList.innerHTML = '<p style="color: #7f8c8d; font-style: italic;">Henüz seçili kelime yok</p>';
+                    return;
+                }
+                
+                selectedWords.forEach(word => {
+                    const wordElement = document.createElement('div');
+                    wordElement.className = 'selected-word';
+                    wordElement.innerHTML = `
+                        ${word}
+                        <i class="fas fa-times"></i>
+                    `;
+                    
+                    // X işaretine tıklama olayı ekle
+                    wordElement.querySelector('.fa-times').addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        
+                        // Kelimeyi listeden kaldır
+                        selectedWords = selectedWords.filter(w => w !== word);
+                        wordHistory = wordHistory.filter(w => w !== word);
+                        
+                        // Görsel olarak seçimi kaldır
+                        const wordSpan = document.querySelector(`.german-word[data-word="${word}"]`);
+                        if (wordSpan) {
+                            wordSpan.classList.remove('selected');
+                        }
+                        
+                        // Listeyi güncelle
+                        updateSelectedWordsList();
+                        updateNavigationButtons();
+                        updateSelectionInfo();
+                    });
+                    
+                    selectedWordsList.appendChild(wordElement);
+                });
+            }
+            
+            function updateBasketWordsList() {
+                basketWordsList.innerHTML = '';
+                basketStatus.textContent = `Sepette ${basketWords.length} kelime`;
+                
+                if (basketWords.length === 0) {
+                    basketWordsList.innerHTML = '<p style="color: #7f8c8d; font-style: italic;">Sepette henüz kelime yok</p>';
+                    return;
+                }
+                
+                basketWords.forEach((word, index) => {
+                    const wordElement = document.createElement('div');
+                    wordElement.className = 'basket-word';
+                    wordElement.innerHTML = `
+                        <div class="basket-word-info">
+                            <span class="basket-word-german">${word.german}</span>
+                            <span class="basket-word-english">${word.english}</span>
+                        </div>
+                        <i class="fas fa-times"></i>
+                    `;
+                    
+                    // X işaretine tıklama olayı ekle
+                    wordElement.querySelector('.fa-times').addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        
+                        // Kelimeyi sepetten kaldır
+                        basketWords = basketWords.filter(w => w.german !== word.german);
+                        
+                        // Görsel olarak sepetten çıkar
+                        const wordSpan = document.querySelector(`.german-word[data-word="${word.german}"]`);
+                        if (wordSpan) {
+                            wordSpan.classList.remove('in-basket');
+                        }
+                        
+                        // Listeyi güncelle
+                        updateBasketWordsList();
+                        updateSelectionInfo();
+                    });
+                    
+                    basketWordsList.appendChild(wordElement);
+                });
+            }
+            
+            function updateNavigationButtons() {
+                // Geri al butonunu güncelle
+                undoBtn.disabled = wordHistory.length === 0;
+                
+                // Sepete ekle butonunu güncelle
+                if (currentWords.length > 0) {
+                    const word = currentWords[0].getAttribute('data-word');
+                    const isInBasket = basketWords.some(w => w.german === word);
+                    addToBasketBtn.disabled = isInBasket;
+                    addToBasketBtn.innerHTML = isInBasket ? 
+                        '<i class="fas fa-check"></i> Sepette <span class="key-shortcut">Enter</span>' : 
+                        '<i class="fas fa-shopping-basket"></i> Sepete Ekle <span class="key-shortcut">Enter</span>';
+                }
+                
+                // Seçim butonunu güncelle
+                if (currentWords.length > 0) {
+                    const isSelected = currentWords[0].classList.contains('selected');
+                    selectBtn.innerHTML = isSelected ? 
+                        '<i class="fas fa-times"></i> Seçimi Kaldır <span class="key-shortcut">Space</span>' : 
+                        '<i class="fas fa-check"></i> Kelimeyi Seç <span class="key-shortcut">Space</span>';
+                }
+                
+                // Önceki/sonraki butonlarını güncelle
+                prevBtn.disabled = allWords.length === 0;
+                nextBtn.disabled = allWords.length === 0;
+                selectBtn.disabled = allWords.length === 0;
+                addToBasketBtn.disabled = allWords.length === 0;
+                
+                // Sepet butonlarını güncelle
+                clearBasketBtn.disabled = basketWords.length === 0;
+                exportBasketBtn.disabled = basketWords.length === 0;
+            }
+            
+            function updateNavigationStatus() {
+                if (allWords.length === 0) {
+                    navStatus.textContent = 'Mevcut kelime: - / Toplam: -';
+                    return;
+                }
+                
+                navStatus.textContent = `Mevcut kelime: ${currentWordIndex + 1} / Toplam: ${allWords.length}`;
+            }
+            
+            // Sayfa yüklendiğinde örnek metni işle
+            processText();
+        });
+    </script>
+</body>
+</html>
